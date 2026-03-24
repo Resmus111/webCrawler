@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Google in a Day</title>
+    <style>
+      :root {
+        --bg: #f5efe3;
+        --panel: rgba(255, 252, 247, 0.88);
+        --panel-strong: rgba(255, 249, 240, 0.96);
+        --ink: #1e1c19;
+        --muted: #645b50;
+        --line: rgba(60, 48, 35, 0.14);
+        --accent: #0f766e;
+        --danger: #8f2d2d;
+        --shadow: 0 22px 60px rgba(60, 48, 35, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(15, 118, 110, 0.16), transparent 28%),
+          radial-gradient(circle at top right, rgba(194, 109, 42, 0.18), transparent 32%),
+          linear-gradient(180deg, #faf6ee 0%, var(--bg) 100%);
+      }
+
+      .shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 32px auto 48px;
+      }
+
+      .hero,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+      }
+
+      .hero {
+        padding: 28px;
+      }
+
+      h1,
+      h2 {
+        font-family: Georgia, Cambria, "Times New Roman", serif;
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 3vw, 3.2rem);
+        letter-spacing: 0.02em;
+      }
+
+      h2 {
+        font-size: 1.45rem;
+        margin-bottom: 14px;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 20px;
+      }
+
+      .panel {
+        padding: 22px;
+        animation: rise 420ms ease both;
+      }
+
+      .controls {
+        grid-column: span 5;
+      }
+
+      .metrics {
+        grid-column: span 7;
+      }
+
+      .search {
+        grid-column: span 12;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .metric-card {
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+      }
+
+      .metric-label {
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .metric-value {
+        font-size: 1.9rem;
+        margin-top: 8px;
+        font-family: Consolas, "SFMono-Regular", monospace;
+      }
+
+      form {
+        display: grid;
+        gap: 14px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 160px auto;
+        gap: 12px;
+      }
+
+      .search-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      input {
+        width: 100%;
+        padding: 13px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(60, 48, 35, 0.18);
+        background: rgba(255, 255, 255, 0.8);
+        color: var(--ink);
+        font-size: 1rem;
+      }
+
+      button {
+        border: none;
+        border-radius: 14px;
+        padding: 13px 18px;
+        color: white;
+        background: linear-gradient(135deg, var(--accent) 0%, #0b4e55 100%);
+        cursor: pointer;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .status,
+      .throttle,
+      .result,
+      .empty {
+        margin-top: 14px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.74);
+        border: 1px solid var(--line);
+      }
+
+      .status.error {
+        color: var(--danger);
+        border-color: rgba(143, 45, 45, 0.24);
+      }
+
+      .results {
+        margin-top: 18px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .result a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 700;
+        word-break: break-word;
+      }
+
+      .meta,
+      small {
+        color: var(--muted);
+        font-family: Consolas, "SFMono-Regular", monospace;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 920px) {
+        .controls,
+        .metrics,
+        .search {
+          grid-column: span 12;
+        }
+
+        .card-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .row,
+        .search-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <h1>Google in a Day</h1>
+        <p>
+          A native Python crawler and search engine with concurrent indexing,
+          bounded back pressure, resumable SQLite state, and a live dashboard.
+        </p>
+      </section>
+
+      <section class="grid">
+        <article class="panel controls">
+          <h2>Start Indexing</h2>
+          <form id="index-form">
+            <div class="row">
+              <label>
+                Origin URL
+                <input id="origin" type="url" placeholder="https://example.com" required />
+              </label>
+              <label>
+                Depth k
+                <input id="depth" type="number" min="0" max="10" value="1" />
+              </label>
+              <button type="submit">Queue Crawl</button>
+            </div>
+          </form>
+          <div id="index-status" class="status">Waiting for the first indexing request.</div>
+        </article>
+
+        <article class="panel metrics">
+          <h2>Real-Time Metrics</h2>
+          <div class="card-grid">
+            <div class="metric-card">
+              <div class="metric-label">Processed vs Queued</div>
+              <div id="processed-vs-queued" class="metric-value">0 / 0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Queue Depth</div>
+              <div id="queue-depth" class="metric-value">0 / 0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">HTTP Concurrency</div>
+              <div id="http-concurrency" class="metric-value">0 / 0</div>
+            </div>
+          </div>
+          <div class="throttle">
+            <div class="metric-label">Back Pressure / Throttling</div>
+            <p id="throttle-status">Polling crawler metrics...</p>
+            <p id="throttle-detail" class="meta">No recent activity yet.</p>
+          </div>
+        </article>
+
+        <article class="panel search">
+          <h2>Search the Live Index</h2>
+          <form id="search-form">
+            <div class="search-row">
+              <label>
+                Query
+                <input
+                  id="query"
+                  type="search"
+                  placeholder="Try a term while the crawler is still running"
+                />
+              </label>
+              <button type="submit">Search</button>
+            </div>
+          </form>
+          <div id="search-results" class="results">
+            <div class="empty">Results will appear here as soon as you search.</div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const indexForm = document.getElementById("index-form");
+      const searchForm = document.getElementById("search-form");
+      const indexStatus = document.getElementById("index-status");
+      const processedVsQueued = document.getElementById("processed-vs-queued");
+      const queueDepth = document.getElementById("queue-depth");
+      const httpConcurrency = document.getElementById("http-concurrency");
+      const throttleStatus = document.getElementById("throttle-status");
+      const throttleDetail = document.getElementById("throttle-detail");
+      const searchResults = document.getElementById("search-results");
+
+      async function requestJson(url, options = {}) {
+        const response = await fetch(url, {
+          headers: { "Content-Type": "application/json" },
+          ...options,
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.error || "Request failed");
+        }
+        return payload;
+      }
+
+      function setIndexStatus(message, isError = false) {
+        indexStatus.textContent = message;
+        indexStatus.classList.toggle("error", isError);
+      }
+
+      function renderResults(results, query) {
+        if (!results.length) {
+          searchResults.innerHTML = `<div class="empty">No results found for "${query}".</div>`;
+          return;
+        }
+
+        searchResults.innerHTML = results
+          .map(
+            (result) => `
+              <article class="result">
+                <div><a href="${result.url}" target="_blank" rel="noreferrer">${result.title || result.url}</a></div>
+                <div class="meta">${result.url}</div>
+                <small>Origin: ${result.origin_url} | Depth: ${result.depth} | Score: ${result.score.toFixed(2)}</small>
+              </article>
+            `
+          )
+          .join("");
+      }
+
+      async function pollMetrics() {
+        try {
+          const metrics = await requestJson("/api/metrics", { method: "GET" });
+          processedVsQueued.textContent = `${metrics.processed_urls} / ${metrics.queued_urls}`;
+          queueDepth.textContent = `${metrics.current_queue_depth} / ${metrics.queue_capacity}`;
+          httpConcurrency.textContent = `${metrics.active_requests} / ${metrics.max_concurrent_requests}`;
+          throttleStatus.textContent = metrics.throttle_status;
+          throttleDetail.textContent =
+            `${metrics.last_backpressure_reason} | throttle events: ${metrics.throttle_events}`;
+        } catch (error) {
+          throttleStatus.textContent = "Metrics request failed.";
+          throttleDetail.textContent = error.message;
+        }
+      }
+
+      indexForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const origin = document.getElementById("origin").value.trim();
+        const depth = Number(document.getElementById("depth").value);
+        try {
+          const response = await requestJson("/api/index", {
+            method: "POST",
+            body: JSON.stringify({ origin, k: depth }),
+          });
+          setIndexStatus(response.message);
+          pollMetrics();
+        } catch (error) {
+          setIndexStatus(error.message, true);
+        }
+      });
+
+      searchForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const query = document.getElementById("query").value.trim();
+        if (!query) {
+          renderResults([], "");
+          return;
+        }
+
+        try {
+          const response = await requestJson(`/api/search?q=${encodeURIComponent(query)}`, {
+            method: "GET",
+          });
+          renderResults(response.results, query);
+        } catch (error) {
+          searchResults.innerHTML = `<div class="empty">${error.message}</div>`;
+        }
+      });
+
+      pollMetrics();
+      window.setInterval(pollMetrics, 1500);
+    </script>
+  </body>
+</html>
